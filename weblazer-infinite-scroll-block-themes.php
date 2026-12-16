@@ -4,7 +4,7 @@
  * Plugin URI: https://wordpress.org/plugins/weblazer-infinite-scroll-block-themes/
  * GitHub Plugin URI: https://github.com/WEBLAZER/weblazer-infinite-scroll-block-themes
  * Description: High-performance infinite scroll for WordPress. Native JS, SEO friendly with URL synchronization. Optimized for Block Themes and the Query Loop block.
- * Version: 1.0.3
+ * Version: 1.0.4
  * Author: weblazer
  * Author URI: https://profiles.wordpress.org/weblazer/
  * License: GPL v2 or later
@@ -12,7 +12,6 @@
  * Text Domain: weblazer-infinite-scroll-block-themes
  * Domain Path: /languages
  * Requires at least: 6.8
- * Tested up to: 7.0
  * Requires PHP: 7.4
  *
  * @package WeblazerInfiniteScrollBlockThemes
@@ -31,7 +30,7 @@ class Weblazer_Infinite_Scroll_Block_Themes {
     /**
      * Plugin version
      */
-    const VERSION = '1.0.3';
+    const VERSION = '1.0.4';
 
     /**
      * Plugin directory path
@@ -77,24 +76,12 @@ class Weblazer_Infinite_Scroll_Block_Themes {
         } 
         // Case 2: Custom query (not inheriting)
         else {
-            // 2a. Search for a "Next" link already present in the block's pagination (regardless of attribute order)
+            // Search for a "Next" link already present in the block's pagination (regardless of attribute order)
             if (
                 preg_match('/<a[^>]*class="[^"]*wp-block-query-pagination-next[^"]*"[^>]*>/', $block_content, $link_match)
                 && preg_match('/href="([^"]+)"/', $link_match[0], $href_match)
             ) {
                 $next_url = $href_match[1];
-            }
-            // 2b. Fallback: compute next page URL even if the user didn't add a Pagination block
-            elseif (isset($block['attrs']['queryId']) && function_exists('build_query_vars_from_query_block')) {
-                $query_id     = absint($block['attrs']['queryId']);
-                $page_key     = 'query-' . $query_id . '-page';
-                $current_page = isset($_GET[$page_key]) ? max(1, absint($_GET[$page_key])) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-                $query_args   = build_query_vars_from_query_block($block, $current_page);
-                $custom_query = new WP_Query($query_args);
-
-                if ($current_page < (int) $custom_query->max_num_pages) {
-                    $next_url = add_query_arg($page_key, $current_page + 1);
-                }
             }
         }
 
